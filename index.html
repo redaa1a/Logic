@@ -350,6 +350,7 @@
         <button data-nav="mindmaps" class="px-3 py-1.5 rounded-lg hover:bg-ivory-200 dark:hover:bg-navy-700 transition">نقشه‌های ذهنی</button>
         <button data-nav="examples" class="px-3 py-1.5 rounded-lg hover:bg-ivory-200 dark:hover:bg-navy-700 transition">مکتبه امثله</button>
         <button data-nav="quiz" class="px-3 py-1.5 rounded-lg hover:bg-ivory-200 dark:hover:bg-navy-700 transition">آزمون و فلش‌کارت</button>
+        <button data-nav="audio" class="px-3 py-1.5 rounded-lg hover:bg-ivory-200 dark:hover:bg-navy-700 transition flex items-center gap-1"><span>🎧</span><span>صوتیات</span></button>
         <button data-nav="review" class="px-3 py-1.5 rounded-lg hover:bg-ivory-200 dark:hover:bg-navy-700 transition">مرور و فرجام</button>
       </nav>
 
@@ -430,6 +431,10 @@
           <button data-nav="review" class="sidebar-link flex items-center gap-1.5 px-2.5 py-2 rounded-lg hover:bg-ivory-200 dark:hover:bg-navy-700 transition text-right">
             <span>✨</span><span>مرور و فرجام</span>
           </button>
+          <button data-nav="audio" class="sidebar-link col-span-2 flex items-center justify-between px-3 py-2.5 rounded-lg bg-gold-500/15 hover:bg-gold-500/25 border border-gold-500/35 text-navy-900 dark:text-gold-300 font-bold transition text-right">
+            <span class="flex items-center gap-1.5"><span>🎧</span><span>درس‌های صوتی</span></span>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-gold-500/25 text-gold-700 dark:text-gold-300">۳ فایل</span>
+          </button>
         </div>
       </div>
 
@@ -455,6 +460,7 @@
               <button data-nav="toc" class="hover:text-gold-600 dark:hover:text-gold-400">فهرست کتاب</button>
               <button data-nav="glossary" class="hover:text-gold-600 dark:hover:text-gold-400">واژه‌نامه</button>
               <button data-nav="mindmaps" class="hover:text-gold-600 dark:hover:text-gold-400">نقشه‌های ذهنی</button>
+              <button data-nav="audio" class="hover:text-gold-600 dark:hover:text-gold-400">صوتیات</button>
               <button data-nav="quiz" class="hover:text-gold-600 dark:hover:text-gold-400">آزمون و فلش‌کارت</button>
             </div>
             <div class="sm:col-span-2 lg:col-span-1 lg:text-left">
@@ -466,6 +472,23 @@
           </div>
         </div>
       </footer>
+    </div>
+  </div>
+
+  <!-- Global Persistent Audio Player -->
+  <audio id="global-audio-el" preload="metadata"></audio>
+  <div id="mini-audio-bar" class="fixed bottom-0 inset-x-0 z-[60] hidden border-t border-gold-500/40 bg-navy-950/95 text-ivory-50 backdrop-blur-md shadow-2xl">
+    <div class="max-w-[1600px] mx-auto px-3 sm:px-6 py-2.5 flex items-center gap-3">
+      <button id="mini-audio-toggle" type="button" aria-label="پخش یا توقف" class="w-10 h-10 shrink-0 rounded-full bg-gold-500 text-navy-950 flex items-center justify-center font-bold hover:bg-gold-400 transition">▶</button>
+      <div class="min-w-0 flex-1">
+        <div class="flex items-center justify-between gap-2 mb-1">
+          <div id="mini-audio-title" class="text-xs sm:text-sm font-bold truncate text-gold-300">---</div>
+          <div id="mini-audio-time" class="text-[11px] tabular-nums text-ivory-200/80 shrink-0" dir="ltr">00:00 / 00:00</div>
+        </div>
+        <input id="mini-audio-seek" type="range" min="0" max="100" value="0" step="0.1" class="w-full h-1.5 accent-gold-400 cursor-pointer">
+      </div>
+      <button id="mini-audio-open" type="button" data-nav="audio" class="hidden sm:inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold transition shrink-0">بخش صوتیات</button>
+      <button id="mini-audio-close" type="button" aria-label="بستن پخش‌کننده" class="w-8 h-8 shrink-0 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold flex items-center justify-center transition">✕</button>
     </div>
   </div>
 
@@ -1435,6 +1458,7 @@
         case "examples": main.innerHTML = renderExamples(); break;
         case "notes": main.innerHTML = renderNotes(); break;
         case "quiz": main.innerHTML = renderQuizAndFlashcards(); break;
+        case "audio": main.innerHTML = renderAudio(); break;
         case "review": main.innerHTML = renderReview(); break;
         case "search": main.innerHTML = renderSearch(); break;
         default: main.innerHTML = renderHome();
@@ -2505,6 +2529,393 @@
         setTimeout(() => document.getElementById("global-search-input")?.focus(), 100);
       }
     });
+
+
+    // =========================================================================
+    // AUDIO LIBRARY & PERSISTENT PLAYER (LIGHTWEIGHT EDITION)
+    // =========================================================================
+    const AUDIO_LECTURES = [
+      {
+        id: "athiriyah-2",
+        title: "شرح جدید للهدایة الأثیریة 2",
+        fileName: "شرح جدید للهدایة الأثیریة 2.mp3",
+        category: "الهداية الأثيرية",
+        durationSec: 1794.48,
+        durationLabel: "۲۹:۵۴",
+        sizeNote: "برای پخش مستقیم، فایل را در کنار فایل HTML قرار دهید یا از دکمه انتخاب فایل استفاده کنید.",
+        src: "شرح جدید للهدایة الأثیریة 2.mp3"
+      },
+      {
+        id: "maybudi-14",
+        title: "شرح الهدایة المیبذي 14",
+        fileName: "شرح الهدایة المیبذي 14.mp3",
+        category: "شرح الميبذي",
+        durationSec: 0,
+        durationLabel: "فایل محلی",
+        sizeNote: "برای پخش مستقیم، فایل را در کنار فایل HTML قرار دهید یا از دکمه انتخاب فایل استفاده کنید.",
+        src: "شرح الهدایة المیبذي 14.mp3"
+      },
+      {
+        id: "maybudi-15",
+        title: "شرح الهداية للميبذي 15",
+        fileName: "شرح الهداية للميبذي 15.mp3",
+        category: "شرح الميبذي",
+        durationSec: 2713.97,
+        durationLabel: "۴۵:۱۴",
+        sizeNote: "برای پخش مستقیم، فایل را در کنار فایل HTML قرار دهید یا از دکمه انتخاب فایل استفاده کنید.",
+        src: "شرح الهداية للميبذي 15.mp3"
+      }
+    ];
+
+    const audioState = {
+      activeId: null,
+      isPlaying: false,
+      playbackRate: 1,
+      miniClosed: false
+    };
+
+    function formatTimeSec(sec) {
+      if (!isFinite(sec) || sec < 0) return "00:00";
+      const s = Math.floor(sec);
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const r = s % 60;
+      const mm = String(m).padStart(2, "0");
+      const rr = String(r).padStart(2, "0");
+      return h > 0 ? `${h}:${mm}:${rr}` : `${mm}:${rr}`;
+    }
+
+    function getActiveTrack() {
+      return AUDIO_LECTURES.find(t => t.id === audioState.activeId) || null;
+    }
+
+    function updateAudioUI() {
+      const el = document.getElementById("global-audio-el");
+      const track = getActiveTrack();
+      const mini = document.getElementById("mini-audio-bar");
+      if (!el) return;
+
+      const cur = el.currentTime || 0;
+      const dur = (isFinite(el.duration) && el.duration > 0) ? el.duration : (track ? track.durationSec : 0);
+      const pct = dur > 0 ? Math.min(100, (cur / dur) * 100) : 0;
+
+      if (mini && track && !audioState.miniClosed) {
+        mini.classList.remove("hidden");
+        const mt = document.getElementById("mini-audio-title");
+        const mtime = document.getElementById("mini-audio-time");
+        const mseek = document.getElementById("mini-audio-seek");
+        const mbtn = document.getElementById("mini-audio-toggle");
+        if (mt) mt.textContent = track.title;
+        if (mtime) mtime.textContent = `${formatTimeSec(cur)} / ${formatTimeSec(dur)}`;
+        if (mseek && !mseek.matches(":active")) mseek.value = pct.toFixed(2);
+        if (mbtn) mbtn.textContent = audioState.isPlaying ? "⏸" : "▶";
+      } else if (mini) {
+        mini.classList.add("hidden");
+      }
+
+      AUDIO_LECTURES.forEach(t => {
+        const btn = document.getElementById(`audio-play-btn-${t.id}`);
+        const seek = document.getElementById(`audio-seek-${t.id}`);
+        const curEl = document.getElementById(`audio-cur-${t.id}`);
+        const durEl = document.getElementById(`audio-dur-${t.id}`);
+        const card = document.getElementById(`audio-card-${t.id}`);
+        const isCurrent = t.id === audioState.activeId;
+
+        if (card) {
+          card.classList.toggle("border-gold-500", isCurrent);
+          card.classList.toggle("ring-2", isCurrent);
+          card.classList.toggle("ring-gold-500/30", isCurrent);
+        }
+        if (btn) {
+          btn.textContent = (isCurrent && audioState.isPlaying) ? "⏸ توقف موقت" : "▶ پخش درس";
+        }
+        if (seek && isCurrent && !seek.matches(":active")) {
+          seek.value = pct.toFixed(2);
+        } else if (seek && !isCurrent) {
+          seek.value = 0;
+        }
+        if (curEl) curEl.textContent = isCurrent ? formatTimeSec(cur) : "00:00";
+        if (durEl && isCurrent && dur > 0) durEl.textContent = formatTimeSec(dur);
+      });
+
+      document.querySelectorAll("[data-audio-speed]").forEach(b => {
+        const sp = parseFloat(b.dataset.audioSpeed);
+        const active = Math.abs(sp - audioState.playbackRate) < 0.01;
+        b.classList.toggle("bg-navy-900", active);
+        b.classList.toggle("text-gold-300", active);
+        b.classList.toggle("dark:bg-gold-500", active);
+        b.classList.toggle("dark:text-navy-950", active);
+        b.classList.toggle("font-bold", active);
+      });
+    }
+
+    function playAudioTrack(id) {
+      const el = document.getElementById("global-audio-el");
+      const track = AUDIO_LECTURES.find(t => t.id === id);
+      if (!el || !track) return;
+      audioState.miniClosed = false;
+      if (audioState.activeId === id) {
+        if (el.paused) {
+          el.play().then(() => {
+            audioState.isPlaying = true;
+            updateAudioUI();
+          }).catch(() => showToast("فایل صوتی یافت نشد. از دکمه «انتخاب فایل» استفاده کنید."));
+        } else {
+          el.pause();
+          audioState.isPlaying = false;
+          updateAudioUI();
+        }
+        return;
+      }
+      audioState.activeId = id;
+      el.src = track.src;
+      el.playbackRate = audioState.playbackRate;
+      el.load();
+      el.play().then(() => {
+        audioState.isPlaying = true;
+        updateAudioUI();
+        showToast("در حال پخش: " + track.title);
+      }).catch(() => {
+        audioState.isPlaying = false;
+        updateAudioUI();
+        showToast("فایل صوتی در این مسیر یافت نشد؛ لطفاً از دکمه «انتخاب فایل» آن را بارگذاری کنید.");
+      });
+    }
+
+    function attachLocalAudioFile(trackId, file) {
+      if (!file) return;
+      const track = AUDIO_LECTURES.find(t => t.id === trackId);
+      if (!track) return;
+      const url = URL.createObjectURL(file);
+      if (track.objectUrl) {
+        try { URL.revokeObjectURL(track.objectUrl); } catch (_) {}
+      }
+      track.objectUrl = url;
+      track.src = url;
+      track.loadedLocally = true;
+      track.sizeNote = `فایل محلی بارگذاری‌شده: ${file.name} (${(file.size / (1024 * 1024)).toFixed(1)} مگابایت)`;
+      showToast("فایل صوتی بارگذاری شد و آماده پخش است.");
+      if (state.currentView === "audio") renderView();
+      playAudioTrack(trackId);
+    }
+
+    function renderAudio() {
+      const activeTrack = getActiveTrack();
+      setTimeout(() => updateAudioUI(), 0);
+
+      const cardsHtml = AUDIO_LECTURES.map((t, idx) => {
+        const isCurrent = t.id === audioState.activeId;
+        const badgeHtml = t.loadedLocally
+          ? '<span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-jade-50 text-jade-700 dark:bg-jade-800/40 dark:text-gold-300 border border-jade-600/20">بارگذاری‌شده از دستگاه</span>'
+          : '<span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-gold-500/15 text-gold-700 dark:text-gold-300 border border-gold-500/30">آماده اتصال به فایل</span>';
+
+        return `
+          <article id="audio-card-${t.id}" class="surface-card rounded-2xl p-5 sm:p-6 border border-ivory-300 dark:border-navy-700 transition shadow-sm hover:shadow-md">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+              <div class="flex items-start gap-3.5 min-w-0">
+                <div class="w-12 h-12 rounded-2xl bg-navy-900 dark:bg-gold-500/20 text-gold-400 dark:text-gold-300 flex items-center justify-center font-extrabold text-lg shrink-0 shadow-sm border border-gold-500/30">
+                  ${toPersianNum(idx + 1)}
+                </div>
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-2 mb-1">
+                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md surface-alt text-gold-700 dark:text-gold-300">${escapeHtml(t.category)}</span>
+                    <span class="text-[11px] text-slate-500 dark:text-slate-400">مدت: ${escapeHtml(t.durationLabel)}</span>
+                  </div>
+                  <h3 class="text-base sm:text-lg font-extrabold text-navy-900 dark:text-ivory-100 leading-snug">${escapeHtml(t.title)}</h3>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">${escapeHtml(t.sizeNote)}</p>
+                </div>
+              </div>
+              <div class="shrink-0">${badgeHtml}</div>
+            </div>
+            <div class="mt-5 pt-4 border-t border-ivory-200 dark:border-navy-700 space-y-3">
+              <div class="flex items-center gap-3">
+                <span id="audio-cur-${t.id}" class="text-xs tabular-nums font-semibold text-slate-600 dark:text-slate-300 w-11 text-center" dir="ltr">00:00</span>
+                <input id="audio-seek-${t.id}" data-audio-seek="${t.id}" type="range" min="0" max="100" value="0" step="0.1" class="flex-1 h-2 accent-gold-500 cursor-pointer">
+                <span id="audio-dur-${t.id}" class="text-xs tabular-nums font-semibold text-slate-600 dark:text-slate-300 w-11 text-center" dir="ltr">${t.durationSec > 0 ? formatTimeSec(t.durationSec) : "--:--"}</span>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                  <button id="audio-play-btn-${t.id}" data-audio-play="${t.id}" type="button" class="px-5 py-2.5 rounded-xl bg-navy-900 dark:bg-gold-500 text-ivory-50 dark:text-navy-950 text-sm font-bold hover:opacity-90 transition shadow-sm">
+                    ${isCurrent && audioState.isPlaying ? "⏸ توقف موقت" : "▶ پخش درس"}
+                  </button>
+                  <button data-audio-skip="${t.id}" data-skip-sec="-15" type="button" title="۱۵ ثانیه عقب" class="px-3 py-2 rounded-xl surface-alt text-xs font-bold hover:border-gold-500 transition">۱۵-</button>
+                  <button data-audio-skip="${t.id}" data-skip-sec="15" type="button" title="۱۵ ثانیه جلو" class="px-3 py-2 rounded-xl surface-alt text-xs font-bold hover:border-gold-500 transition">۱۵+</button>
+                  <label class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-gold-500/20 hover:bg-gold-500/30 border border-gold-500/40 text-navy-900 dark:text-gold-300 text-xs font-bold cursor-pointer transition">
+                    <span>📂</span>
+                    <span>انتخاب فایل</span>
+                    <input type="file" accept="audio/*" data-audio-upload="${t.id}" class="hidden">
+                  </label>
+                </div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400">نام فایل: <span class="font-medium text-navy-900 dark:text-ivory-200">${escapeHtml(t.fileName)}</span></div>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      return `
+        <div class="max-w-5xl mx-auto pb-16">
+          <section class="relative overflow-hidden rounded-2xl sm:rounded-[2rem] bg-navy-950 text-ivory-50 shadow-2xl border border-gold-500/35 p-6 sm:p-8 mb-8">
+            <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+              <div>
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gold-500/15 border border-gold-500/35 text-gold-300 text-xs font-bold mb-3">
+                  <span>🎧</span>
+                  <span>بخش دروس صوتی</span>
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-extrabold mb-2 leading-tight">کتابخانه صوتی شروح منطق و حکمت</h1>
+                <p class="text-sm text-ivory-200/85 max-w-2xl leading-relaxed">
+                  فایل‌های صوتی در هنگام جابه‌جایی میان درس‌ها، واژه‌نامه و یادداشت‌ها قطع نمی‌شوند و از طریق نوار پخش پایین صفحه قابل کنترل هستند.
+                </p>
+              </div>
+              <div class="grid grid-cols-2 gap-3 shrink-0">
+                <div class="rounded-2xl bg-white/5 border border-gold-500/25 px-4 py-3 text-center">
+                  <div class="text-xl font-extrabold text-gold-300 tabular-nums">${toPersianNum(AUDIO_LECTURES.length)}</div>
+                  <div class="text-[11px] text-ivory-200/75">کل دروس</div>
+                </div>
+                <div class="rounded-2xl bg-white/5 border border-gold-500/25 px-4 py-3 text-center">
+                  <div class="text-xl font-extrabold text-gold-300 tabular-nums">${toPersianNum(AUDIO_LECTURES.filter(x => x.loadedLocally).length)}</div>
+                  <div class="text-[11px] text-ivory-200/75">بارگذاری‌شده</div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="surface-card rounded-2xl p-4 sm:p-5 border border-gold-500/25 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-bold text-navy-900 dark:text-ivory-100 ml-1">سرعت پخش:</span>
+              ${[0.75, 1, 1.25, 1.5, 2].map(sp => `
+                <button type="button" data-audio-speed="${sp}" class="px-3 py-1.5 rounded-lg surface-alt text-xs transition hover:border-gold-500 ${(Math.abs(sp - audioState.playbackRate) < 0.01) ? 'bg-navy-900 text-gold-300 dark:bg-gold-500 dark:text-navy-950 font-bold' : ''}" dir="ltr">${sp}x</button>
+              `).join("")}
+            </div>
+            <label class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl surface-alt border border-gold-500/40 hover:bg-gold-500/15 text-xs font-bold text-navy-900 dark:text-gold-300 cursor-pointer transition shrink-0">
+              <span>➕</span>
+              <span>افزودن فایل صوتی دیگر</span>
+              <input id="audio-add-custom" type="file" accept="audio/*" class="hidden">
+            </label>
+          </section>
+
+          <section class="space-y-4">
+            ${cardsHtml}
+          </section>
+
+          ${activeTrack ? `<div class="mt-6 text-center text-xs text-slate-500 dark:text-slate-400">در حال حاضر انتخاب شده: <strong class="text-navy-900 dark:text-gold-300">${escapeHtml(activeTrack.title)}</strong></div>` : ""}
+        </div>
+      `;
+    }
+
+    (function initAudioController() {
+      const el = document.getElementById("global-audio-el");
+      if (!el) return;
+
+      el.addEventListener("timeupdate", updateAudioUI);
+      el.addEventListener("loadedmetadata", updateAudioUI);
+      el.addEventListener("ended", () => {
+        audioState.isPlaying = false;
+        updateAudioUI();
+        showToast("پخش این درس به پایان رسید.");
+      });
+      el.addEventListener("play", () => {
+        audioState.isPlaying = true;
+        updateAudioUI();
+      });
+      el.addEventListener("pause", () => {
+        audioState.isPlaying = false;
+        updateAudioUI();
+      });
+
+      document.getElementById("mini-audio-toggle")?.addEventListener("click", () => {
+        if (audioState.activeId) playAudioTrack(audioState.activeId);
+      });
+      document.getElementById("mini-audio-close")?.addEventListener("click", () => {
+        el.pause();
+        audioState.isPlaying = false;
+        audioState.miniClosed = true;
+        updateAudioUI();
+      });
+      document.getElementById("mini-audio-seek")?.addEventListener("input", (e) => {
+        const track = getActiveTrack();
+        const dur = (isFinite(el.duration) && el.duration > 0) ? el.duration : (track ? track.durationSec : 0);
+        if (dur > 0) el.currentTime = (parseFloat(e.target.value) / 100) * dur;
+      });
+
+      document.addEventListener("click", (e) => {
+        const playBtn = e.target.closest("[data-audio-play]");
+        if (playBtn) { playAudioTrack(playBtn.dataset.audioPlay); return; }
+        const skipBtn = e.target.closest("[data-audio-skip]");
+        if (skipBtn) {
+          const tid = skipBtn.dataset.audioSkip;
+          const delta = parseFloat(skipBtn.dataset.skipSec || "0");
+          if (audioState.activeId === tid && el.src) {
+            el.currentTime = Math.max(0, (el.currentTime || 0) + delta);
+            updateAudioUI();
+          } else {
+            playAudioTrack(tid);
+          }
+          return;
+        }
+        const speedBtn = e.target.closest("[data-audio-speed]");
+        if (speedBtn) {
+          const sp = parseFloat(speedBtn.dataset.audioSpeed);
+          audioState.playbackRate = sp;
+          el.playbackRate = sp;
+          updateAudioUI();
+          showToast(`سرعت پخش روی ${sp}x تنظیم شد.`);
+          return;
+        }
+      });
+
+      document.addEventListener("input", (e) => {
+        const seekInput = e.target.closest("[data-audio-seek]");
+        if (seekInput) {
+          const tid = seekInput.dataset.audioSeek;
+          if (audioState.activeId !== tid) {
+            const t = AUDIO_LECTURES.find(x => x.id === tid);
+            if (t && t.src) {
+              audioState.activeId = tid;
+              audioState.miniClosed = false;
+              el.src = t.src;
+              el.playbackRate = audioState.playbackRate;
+            }
+          }
+          const track = getActiveTrack();
+          const dur = (isFinite(el.duration) && el.duration > 0) ? el.duration : (track ? track.durationSec : 0);
+          if (dur > 0) {
+            el.currentTime = (parseFloat(seekInput.value) / 100) * dur;
+            updateAudioUI();
+          }
+        }
+      });
+
+      document.addEventListener("change", (e) => {
+        const up = e.target.closest("[data-audio-upload]");
+        if (up && up.files && up.files[0]) {
+          attachLocalAudioFile(up.dataset.audioUpload, up.files[0]);
+          up.value = "";
+          return;
+        }
+        if (e.target && e.target.id === "audio-add-custom" && e.target.files && e.target.files[0]) {
+          const file = e.target.files[0];
+          const url = URL.createObjectURL(file);
+          const newId = "custom-" + Date.now();
+          AUDIO_LECTURES.push({
+            id: newId,
+            title: file.name.replace(/\.[^/.]+$/, ""),
+            fileName: file.name,
+            category: "فایل افزوده‌شده",
+            durationSec: 0,
+            durationLabel: "فایل محلی",
+            sizeNote: `بارگذاری‌شده از دستگاه (${(file.size / (1024 * 1024)).toFixed(1)} مگابایت)`,
+            loadedLocally: true,
+            objectUrl: url,
+            src: url
+          });
+          e.target.value = "";
+          showToast("فایل صوتی جدید به لیست افزوده شد.");
+          renderView();
+          playAudioTrack(newId);
+        }
+      });
+    })();
 
     // Initial render (ensure mobile drawer & modal start cleanly closed)
     openSidebarMobile(false);
